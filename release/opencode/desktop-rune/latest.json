@@ -1,0 +1,20 @@
+{
+  "app": "opencode",
+  "artifact": "desktop-rune",
+  "channel": "latest",
+  "sequence": 1797451127,
+  "release": {
+    "version": "2.66.2",
+    "notesUrl": "https://github.com/vhzs3378/SldzCode-Releases/releases/download/v2.66.2/notes.md",
+    "rolloutPercent": 100,
+    "required": false,
+    "targets": {
+      "windows-x64": {
+        "url": "https://github.com/vhzs3378/SldzCode-Releases/releases/download/v2.66.2/sldz-code-win-x64-2.66.2.zip",
+        "size": 202723204,
+        "sha256": "30d82dcff3f80fabe21e7f17702b9d38249864d6dc1f443e1fe2803a8d1d4f5d",
+        "format": "zip"
+      }
+    }
+  }
+}
