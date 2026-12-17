@@ -21,7 +21,8 @@ echo "=============================================="
 echo "[1/5] Instalando dependências base via pacman..."
 sudo pacman -S --needed --noconfirm \
   base-devel curl git pkgconf clang lld rustup imagemagick \
-  gtk3 libxkbcommon vulkan-icd-loader wayland libxcb openssl tar
+  gtk3 libxkbcommon vulkan-icd-loader wayland libxcb openssl tar \
+  wireguard-tools tor
 
 if command -v rustup >/dev/null 2>&1; then
   rustup default stable >/dev/null 2>&1 || true
@@ -109,6 +110,24 @@ EOF
   command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -t "$ICON_DIR" >/dev/null 2>&1 || true
 }
 
+ensure_wireproxy() {
+  local target="$INSTALL_DIR/resources/bin/wireproxy-linux-x64"
+  if [ -x "$target" ] || command -v wireproxy >/dev/null 2>&1; then
+    echo "  [ok] wireproxy (WARP embutido)"
+    return 0
+  fi
+  echo "  [..] wireproxy ausente — baixando WARP embutido..."
+  mkdir -p "$(dirname "$target")"
+  local tmp; tmp="$(mktemp -d)"
+  if curl -fsSL "https://github.com/whyvl/wireproxy/releases/download/v1.0.9/wireproxy_linux_amd64.tar.gz" | tar -xz -C "$tmp" 2>/dev/null && [ -f "$tmp/wireproxy" ]; then
+    install -m755 "$tmp/wireproxy" "$target"
+    echo "  [ok] wireproxy instalado em $target"
+  else
+    echo "  [!!] falha ao baixar wireproxy; o modo WARP embutido pode ficar indisponível"
+  fi
+  rm -rf "$tmp"
+}
+
 install_from_archive() {
   local archive="$1" version="$2"
   local stage="$INSTALL_DIR.staged-$$"
@@ -144,6 +163,7 @@ install_from_archive() {
   # Bundled desktop entry / extra assets, if the tarball carries them.
   install -Dm644 "$INSTALL_DIR/sldz-code.desktop" "$APP_DIR/sldz-code.desktop" 2>/dev/null || true
   write_shortcuts
+  ensure_wireproxy
 }
 
 # 5. Tenta baixar binário pré-compilado do GitHub Releases (rápido) ou compila nativo otimizado pro CachyOS
